@@ -1,0 +1,43 @@
+name: Construire APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Alphabet 3.0.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extraire le projet
+        run: |
+          unzip -q "Alphabet 3.0.zip" -d source
+
+      - name: Compiler APK
+        run: |
+          cd source/DOC-20261201-WA0006/j-apprends-a-lire
+          gradle assembleDebug
+
+      - name: Recuperer APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: J-apprends-a-lire-APK
+          path: source/DOC-20261201-WA0006/j-apprends-a-lire/app/build/outputs/apk/debug/app-debug.apk
+          
